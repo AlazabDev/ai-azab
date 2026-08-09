@@ -58,8 +58,6 @@ export function Hero() {
           transition={{ duration: reduce ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-3xl"
         >
-          className="max-w-3xl"
-        >
           <span className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-xs font-bold text-brand">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             {t.hero.badge}
