@@ -1,12 +1,13 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Volume2, VolumeX, ArrowLeft, ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '@/i18n/LanguageProvider'
 
 export function Hero() {
   const { t, isRTL } = useLang()
+  const reduce = useReducedMotion()
   const [isMuted, setIsMuted] = useState(true)
   const videoRef = useRef<HTMLVideoElement>(null)
   const Arrow = isRTL ? ArrowLeft : ArrowRight
@@ -31,9 +32,14 @@ export function Hero() {
         muted
         loop
         playsInline
+        preload="metadata"
+        disablePictureInPicture
+        aria-hidden
+        style={{ transform: 'translateZ(0)' }}
       >
         <source src="https://mojli.s3.us-east-2.amazonaws.com/Mojli+Website+upscaled+(12mb).webm" type="video/webm" />
       </video>
+
 
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/40" />
 
@@ -47,9 +53,9 @@ export function Hero() {
 
       <div className="relative z-20 mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-5 sm:px-8 pb-24 pt-32">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={reduce ? false : { opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reduce ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-3xl"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-xs font-bold text-brand">
@@ -87,18 +93,20 @@ export function Hero() {
             href="#services"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.1, duration: 0.6 }}
-            className="mt-12 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground hover:text-brand transition-colors"
+            transition={{ delay: reduce ? 0 : 1.1, duration: 0.6 }}
+            className="mt-12 hidden sm:inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground hover:text-brand transition-colors"
           >
             <span className="relative flex h-7 w-4 items-start justify-center rounded-full border border-current pt-1">
               <motion.span
                 className="h-1.5 w-0.5 rounded-full bg-current"
-                animate={{ y: [0, 7, 0], opacity: [1, 0.3, 1] }}
+                animate={reduce ? undefined : { y: [0, 7, 0], opacity: [1, 0.3, 1] }}
                 transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ willChange: 'transform' }}
               />
             </span>
             {t.hero.scroll}
           </motion.a>
+
         </motion.div>
       </div>
     </div>
