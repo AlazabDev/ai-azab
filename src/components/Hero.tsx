@@ -32,9 +32,14 @@ export function Hero() {
         muted
         loop
         playsInline
+        preload="metadata"
+        disablePictureInPicture
+        aria-hidden
+        style={{ transform: 'translateZ(0)' }}
       >
         <source src="https://mojli.s3.us-east-2.amazonaws.com/Mojli+Website+upscaled+(12mb).webm" type="video/webm" />
       </video>
+
 
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/40" />
 
@@ -48,9 +53,11 @@ export function Hero() {
 
       <div className="relative z-20 mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-5 sm:px-8 pb-24 pt-32">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={reduce ? false : { opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reduce ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-3xl"
+        >
           className="max-w-3xl"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-xs font-bold text-brand">
