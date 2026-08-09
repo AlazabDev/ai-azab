@@ -1,12 +1,13 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Volume2, VolumeX, ArrowLeft, ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '@/i18n/LanguageProvider'
 
 export function Hero() {
   const { t, isRTL } = useLang()
+  const reduce = useReducedMotion()
   const [isMuted, setIsMuted] = useState(true)
   const videoRef = useRef<HTMLVideoElement>(null)
   const Arrow = isRTL ? ArrowLeft : ArrowRight
