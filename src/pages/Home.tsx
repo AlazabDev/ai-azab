@@ -3,7 +3,8 @@ import { Hero } from '@/components/Hero'
 import { Stats } from '@/components/Stats'
 import { Services } from '@/components/Services'
 import { Automation } from '@/components/Automation'
-import { Projects } from '@/components/Projects'
+import { Gallery } from '@/components/Gallery'
+import { Testimonials } from '@/components/Testimonials'
 import { Process } from '@/components/Process'
 import { Contact } from '@/components/Contact'
 import { Footer } from '@/components/Footer'
@@ -22,8 +23,9 @@ export default function Home() {
         <Stats />
         <Services />
         <Automation />
-        <Projects />
+        <Gallery />
         <Process />
+        <Testimonials />
         <Contact />
       </main>
       <Footer />
