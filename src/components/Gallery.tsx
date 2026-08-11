@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { X, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { useLang } from '@/i18n/LanguageProvider'
