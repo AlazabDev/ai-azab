@@ -24,6 +24,9 @@ export const galleryCopy = {
       supervision: 'إشراف وتنفيذ',
     },
     close: 'إغلاق',
+    prev: 'السابق',
+    next: 'التالي',
+    counter: 'صورة {i} من {n}',
   },
   en: {
     eyebrow: 'Our work',
@@ -38,6 +41,9 @@ export const galleryCopy = {
       supervision: 'Supervision',
     },
     close: 'Close',
+    prev: 'Previous',
+    next: 'Next',
+    counter: 'Image {i} of {n}',
   },
 } as const
 

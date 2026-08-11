@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X, Maximize2 } from 'lucide-react'
+import { X, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { useLang } from '@/i18n/LanguageProvider'
 import { galleryCopy, galleryItems, type GalleryCategory } from '@/i18n/extras'
@@ -26,16 +26,52 @@ const imageMap: Record<string, string> = {
 const filters: GalleryCategory[] = ['all', 'residential', 'commercial', 'bim', 'supervision']
 
 export function Gallery() {
-  const { lang } = useLang()
+  const { lang, isRTL } = useLang()
   const c = galleryCopy[lang]
   const [active, setActive] = useState<GalleryCategory>('all')
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
 
   const items = useMemo(
     () => (active === 'all' ? galleryItems : galleryItems.filter((i) => i.category === active)),
     [active],
   )
-  const openItem = galleryItems.find((i) => i.id === openId) ?? null
+  const openItem = openIndex !== null ? items[openIndex] ?? null : null
+
+  const close = useCallback(() => {
+    setOpenIndex(null)
+    triggerRef.current?.focus()
+  }, [])
+  const step = useCallback(
+    (dir: number) => setOpenIndex((i) => (i === null ? i : (i + dir + items.length) % items.length)),
+    [items.length],
+  )
+
+  useEffect(() => {
+    if (openIndex === null) return
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        close()
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        step(isRTL ? -1 : 1)
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        step(isRTL ? 1 : -1)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [openIndex, close, step, isRTL])
+
 
   return (
     <section id="projects" className="py-24 sm:py-32">
@@ -61,7 +97,7 @@ export function Gallery() {
             <button
               key={f}
               type="button"
-              onClick={() => setActive(f)}
+              onClick={() => { setActive(f); setOpenIndex(null) }}
               aria-pressed={active === f}
               className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-bold transition-colors ${
                 active === f
@@ -76,12 +112,15 @@ export function Gallery() {
 
         <motion.div layout className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
-            {items.map((p) => (
+            {items.map((p, idx) => (
               <motion.button
                 key={p.id}
                 layout
                 type="button"
-                onClick={() => setOpenId(p.id)}
+                onClick={(e) => {
+                  triggerRef.current = e.currentTarget as HTMLElement
+                  setOpenIndex(idx)
+                }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97 }}
@@ -117,7 +156,7 @@ export function Gallery() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[130] flex items-center justify-center bg-background/90 p-4 backdrop-blur"
-            onClick={() => setOpenId(null)}
+            onClick={close}
             role="dialog"
             aria-modal="true"
             aria-label={openItem.title[lang]}
@@ -131,13 +170,35 @@ export function Gallery() {
               className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-card"
             >
               <button
+                ref={closeRef}
                 type="button"
-                onClick={() => setOpenId(null)}
-                aria-label={galleryCopy[lang].close}
-                className="absolute top-4 end-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
+                onClick={close}
+                aria-label={c.close}
+                className="absolute top-4 end-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
               >
                 <X className="h-4 w-4" />
               </button>
+              {items.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    aria-label={c.prev}
+                    className="absolute start-3 top-[22%] z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
+                  >
+                    {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step(1)}
+                    aria-label={c.next}
+                    className="absolute end-3 top-[22%] z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
+                  >
+                    {isRTL ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+                  </button>
+                </>
+              )}
+
               <img
                 src={imageMap[openItem.id]}
                 alt={openItem.title[lang]}
@@ -150,6 +211,10 @@ export function Gallery() {
                 <h3 className="mt-2 text-2xl font-black text-foreground">{openItem.title[lang]}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{openItem.desc[lang]}</p>
                 <p className="mt-4 text-xs font-semibold text-foreground/80">{openItem.meta[lang]}</p>
+                <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+                  {c.counter.replace('{i}', String((openIndex ?? 0) + 1)).replace('{n}', String(items.length))}
+                </p>
+
               </div>
             </motion.div>
           </motion.div>
