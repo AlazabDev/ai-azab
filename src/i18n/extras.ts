@@ -27,6 +27,7 @@ export const galleryCopy = {
     prev: 'السابق',
     next: 'التالي',
     counter: 'صورة {i} من {n}',
+    swipeHint: 'اسحب للتنقل',
   },
   en: {
     eyebrow: 'Our work',
@@ -44,6 +45,7 @@ export const galleryCopy = {
     prev: 'Previous',
     next: 'Next',
     counter: 'Image {i} of {n}',
+    swipeHint: 'Swipe to browse',
   },
 } as const
 
