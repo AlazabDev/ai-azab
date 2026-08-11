@@ -112,12 +112,15 @@ export function Gallery() {
 
         <motion.div layout className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
-            {items.map((p) => (
+            {items.map((p, idx) => (
               <motion.button
                 key={p.id}
                 layout
                 type="button"
-                onClick={() => setOpenId(p.id)}
+                onClick={(e) => {
+                  triggerRef.current = e.currentTarget as HTMLElement
+                  setOpenIndex(idx)
+                }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97 }}
