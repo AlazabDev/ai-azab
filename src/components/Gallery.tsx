@@ -48,6 +48,23 @@ export function Gallery() {
     [items.length],
   )
 
+  const SWIPE_THRESHOLD = 50
+  const VELOCITY_THRESHOLD = 400
+
+  const handleSwipe = useCallback(
+    (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+      const offset = info.offset.x
+      const velocity = info.velocity.x
+      const direction = isRTL ? -1 : 1
+      if (offset * direction < -SWIPE_THRESHOLD || velocity * direction < -VELOCITY_THRESHOLD) {
+        step(1)
+      } else if (offset * direction > SWIPE_THRESHOLD || velocity * direction > VELOCITY_THRESHOLD) {
+        step(-1)
+      }
+    },
+    [isRTL, step],
+  )
+
   useEffect(() => {
     if (openIndex === null) return
     closeRef.current?.focus()
