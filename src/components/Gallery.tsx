@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X, Maximize2 } from 'lucide-react'
+import { X, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { useLang } from '@/i18n/LanguageProvider'
 import { galleryCopy, galleryItems, type GalleryCategory } from '@/i18n/extras'
