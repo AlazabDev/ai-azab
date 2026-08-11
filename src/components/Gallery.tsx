@@ -26,16 +26,52 @@ const imageMap: Record<string, string> = {
 const filters: GalleryCategory[] = ['all', 'residential', 'commercial', 'bim', 'supervision']
 
 export function Gallery() {
-  const { lang } = useLang()
+  const { lang, isRTL } = useLang()
   const c = galleryCopy[lang]
   const [active, setActive] = useState<GalleryCategory>('all')
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
 
   const items = useMemo(
     () => (active === 'all' ? galleryItems : galleryItems.filter((i) => i.category === active)),
     [active],
   )
-  const openItem = galleryItems.find((i) => i.id === openId) ?? null
+  const openItem = openIndex !== null ? items[openIndex] ?? null : null
+
+  const close = useCallback(() => {
+    setOpenIndex(null)
+    triggerRef.current?.focus()
+  }, [])
+  const step = useCallback(
+    (dir: number) => setOpenIndex((i) => (i === null ? i : (i + dir + items.length) % items.length)),
+    [items.length],
+  )
+
+  useEffect(() => {
+    if (openIndex === null) return
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        close()
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        step(isRTL ? -1 : 1)
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        step(isRTL ? 1 : -1)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [openIndex, close, step, isRTL])
+
 
   return (
     <section id="projects" className="py-24 sm:py-32">
