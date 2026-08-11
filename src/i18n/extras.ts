@@ -45,6 +45,7 @@ export const galleryCopy = {
     prev: 'Previous',
     next: 'Next',
     counter: 'Image {i} of {n}',
+    swipeHint: 'Swipe to browse',
   },
 } as const
 
