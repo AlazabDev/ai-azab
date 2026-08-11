@@ -97,7 +97,7 @@ export function Gallery() {
             <button
               key={f}
               type="button"
-              onClick={() => setActive(f)}
+              onClick={() => { setActive(f); setOpenIndex(null) }}
               aria-pressed={active === f}
               className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-bold transition-colors ${
                 active === f
