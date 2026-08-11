@@ -211,6 +211,10 @@ export function Gallery() {
                 <h3 className="mt-2 text-2xl font-black text-foreground">{openItem.title[lang]}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{openItem.desc[lang]}</p>
                 <p className="mt-4 text-xs font-semibold text-foreground/80">{openItem.meta[lang]}</p>
+                <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+                  {c.counter.replace('{i}', String((openIndex ?? 0) + 1)).replace('{n}', String(items.length))}
+                </p>
+
               </div>
             </motion.div>
           </motion.div>
