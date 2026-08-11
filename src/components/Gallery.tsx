@@ -156,7 +156,7 @@ export function Gallery() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[130] flex items-center justify-center bg-background/90 p-4 backdrop-blur"
-            onClick={() => setOpenId(null)}
+            onClick={close}
             role="dialog"
             aria-modal="true"
             aria-label={openItem.title[lang]}
@@ -170,13 +170,35 @@ export function Gallery() {
               className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-card"
             >
               <button
+                ref={closeRef}
                 type="button"
-                onClick={() => setOpenId(null)}
-                aria-label={galleryCopy[lang].close}
-                className="absolute top-4 end-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
+                onClick={close}
+                aria-label={c.close}
+                className="absolute top-4 end-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
               >
                 <X className="h-4 w-4" />
               </button>
+              {items.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    aria-label={c.prev}
+                    className="absolute start-3 top-[22%] z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
+                  >
+                    {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step(1)}
+                    aria-label={c.next}
+                    className="absolute end-3 top-[22%] z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/70 text-foreground backdrop-blur hover:border-brand hover:text-brand"
+                  >
+                    {isRTL ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+                  </button>
+                </>
+              )}
+
               <img
                 src={imageMap[openItem.id]}
                 alt={openItem.title[lang]}
