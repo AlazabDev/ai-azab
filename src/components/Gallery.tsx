@@ -216,13 +216,29 @@ export function Gallery() {
                 </>
               )}
 
-              <img
-                src={imageMap[openItem.id]}
-                alt={openItem.title[lang]}
-                width={1200}
-                height={900}
-                className="max-h-[45vh] w-full object-cover"
-              />
+              <motion.div
+                drag={items.length > 1 ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                onDragEnd={handleSwipe}
+                className="relative max-h-[45vh] w-full cursor-grab touch-pan-y active:cursor-grabbing"
+              >
+                <img
+                  src={imageMap[openItem.id]}
+                  alt={openItem.title[lang]}
+                  width={1200}
+                  height={900}
+                  className="max-h-[45vh] w-full object-cover select-none"
+                  draggable={false}
+                />
+                {items.length > 1 && (
+                  <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center sm:hidden">
+                    <span className="rounded-full bg-background/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground/80 backdrop-blur">
+                      {c.swipeHint}
+                    </span>
+                  </span>
+                )}
+              </motion.div>
               <div className="p-6 sm:p-8">
                 <span className="text-xs font-bold uppercase tracking-widest text-brand">{openItem.tag[lang]}</span>
                 <h3 className="mt-2 text-2xl font-black text-foreground">{openItem.title[lang]}</h3>
