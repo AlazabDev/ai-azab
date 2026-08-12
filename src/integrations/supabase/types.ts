@@ -579,6 +579,45 @@ export type Database = {
         }
         Relationships: []
       }
+      foundry_catalog: {
+        Row: {
+          created_at: string
+          endpoint: string | null
+          id: string
+          kind: string
+          meta: Json
+          name: string
+          project: string | null
+          status: string | null
+          updated_at: string
+          version: string | null
+        }
+        Insert: {
+          created_at?: string
+          endpoint?: string | null
+          id?: string
+          kind: string
+          meta?: Json
+          name: string
+          project?: string | null
+          status?: string | null
+          updated_at?: string
+          version?: string | null
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string | null
+          id?: string
+          kind?: string
+          meta?: Json
+          name?: string
+          project?: string | null
+          status?: string | null
+          updated_at?: string
+          version?: string | null
+        }
+        Relationships: []
+      }
       foundry_messages: {
         Row: {
           acked_at: string | null
@@ -615,6 +654,45 @@ export type Database = {
           role?: string
           thread_id?: string
           to_agent?: string
+        }
+        Relationships: []
+      }
+      gateway_api_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at: string | null
+          scopes: string[]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at?: string | null
+          scopes?: string[]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          label?: string
+          last_used_at?: string | null
+          scopes?: string[]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -692,6 +770,87 @@ export type Database = {
           name?: string
           phone?: string | null
           project_type?: string | null
+        }
+        Relationships: []
+      }
+      mcp_call_logs: {
+        Row: {
+          actor: string | null
+          arguments: Json
+          created_at: string
+          duration_ms: number
+          error: string | null
+          id: string
+          result: Json | null
+          status: string
+          tool_name: string
+        }
+        Insert: {
+          actor?: string | null
+          arguments?: Json
+          created_at?: string
+          duration_ms?: number
+          error?: string | null
+          id?: string
+          result?: Json | null
+          status?: string
+          tool_name: string
+        }
+        Update: {
+          actor?: string | null
+          arguments?: Json
+          created_at?: string
+          duration_ms?: number
+          error?: string | null
+          id?: string
+          result?: Json | null
+          status?: string
+          tool_name?: string
+        }
+        Relationships: []
+      }
+      mcp_tools: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string
+          enabled: boolean
+          handler: string
+          headers: Json
+          http_method: string
+          id: string
+          input_schema: Json
+          name: string
+          target_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          enabled?: boolean
+          handler?: string
+          headers?: Json
+          http_method?: string
+          id?: string
+          input_schema?: Json
+          name: string
+          target_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          enabled?: boolean
+          handler?: string
+          headers?: Json
+          http_method?: string
+          id?: string
+          input_schema?: Json
+          name?: string
+          target_url?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -857,6 +1016,78 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      webhook_endpoints: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          forward_url: string | null
+          id: string
+          label: string
+          secret: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          forward_url?: string | null
+          id?: string
+          label: string
+          secret: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          forward_url?: string | null
+          id?: string
+          label?: string
+          secret?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      webhook_events: {
+        Row: {
+          created_at: string
+          error: string | null
+          headers: Json
+          id: string
+          payload: Json
+          signature_valid: boolean
+          slug: string
+          source: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          headers?: Json
+          id?: string
+          payload?: Json
+          signature_valid?: boolean
+          slug: string
+          source?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          headers?: Json
+          id?: string
+          payload?: Json
+          signature_valid?: boolean
+          slug?: string
+          source?: string | null
+          status?: string
         }
         Relationships: []
       }
