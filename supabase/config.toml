@@ -2,3 +2,15 @@ project_id = "bqltlqbwhkiibgjiirje"
 
 [functions.azabot-chat]
 verify_jwt = false
+
+[functions.mcp-server]
+verify_jwt = false
+
+[functions.a2a-gateway]
+verify_jwt = false
+
+[functions.api-gateway]
+verify_jwt = false
+
+[functions.webhook-receiver]
+verify_jwt = false
