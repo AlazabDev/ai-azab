@@ -48,6 +48,48 @@ const builtinTools: ToolDef[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "send_agent_email",
+    description: "Send an email from a named Al Azab agent's own mailbox (e.g. az-agent-backend@alazab.com).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        agent: { type: "string", description: "Agent name, e.g. az-agent-backend." },
+        to: { type: "string", description: "Recipient email address." },
+        subject: { type: "string" },
+        text: { type: ["string", "null"], description: "Plain text body." },
+        html: { type: ["string", "null"], description: "HTML body." },
+      },
+      required: ["agent", "to", "subject"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "list_agent_inbox",
+    description: "List the most recent messages in a named Al Azab agent's inbox.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        agent: { type: "string", description: "Agent name, e.g. az-agent-backend." },
+        limit: { type: ["number", "null"], description: "Max messages to return (default 20)." },
+      },
+      required: ["agent"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "read_agent_email",
+    description: "Read the full body of one message (by UID) from a named Al Azab agent's inbox.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        agent: { type: "string" },
+        uid: { type: "number" },
+      },
+      required: ["agent", "uid"],
+      additionalProperties: false,
+    },
+  },
 ];
 
 async function registeredTools(): Promise<ToolDef[]> {
@@ -106,6 +148,30 @@ async function runTool(name: string, args: Record<string, unknown>): Promise<unk
     const { error } = await db.from("leads").insert(payload);
     if (error) throw error;
     return { ok: true };
+  }
+
+  if (name === "send_agent_email" || name === "list_agent_inbox" || name === "read_agent_email") {
+    const routes: Record<string, { path: string; method: "GET" | "POST" }> = {
+      send_agent_email: { path: "send", method: "POST" },
+      list_agent_inbox: { path: "inbox", method: "GET" },
+      read_agent_email: { path: "message", method: "GET" },
+    };
+    const route = routes[name];
+    const url = new URL(`${Deno.env.get("SUPABASE_URL")}/functions/v1/mail-agent/${route.path}`);
+    if (route.method === "GET") {
+      for (const [k, v] of Object.entries(args)) url.searchParams.set(k, String(v));
+    }
+    const res = await fetch(url.toString(), {
+      method: route.method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+      },
+      body: route.method === "GET" ? undefined : JSON.stringify(args),
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`${name} failed [${res.status}]: ${text.slice(0, 300)}`);
+    return JSON.parse(text);
   }
 
   // Registered HTTP tool proxy.
