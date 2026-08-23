@@ -8,6 +8,9 @@ import ContactPage from './pages/ContactPage'
 import HowWeWorkPage from './pages/HowWeWorkPage'
 import ChatPage from './pages/ChatPage'
 import NotFound from './pages/NotFound'
+import AdminLoginPage from './pages/admin/AdminLoginPage'
+import MailAgentsPage from './pages/admin/MailAgentsPage'
+import AdminGuard from './components/admin/AdminGuard'
 
 
 const LEGAL_SLUGS = [
@@ -33,6 +36,15 @@ export default function App() {
           <Route path="/how-we-work" element={<HowWeWorkPage />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/chat/:threadId" element={<ChatPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin/mail-agents"
+            element={
+              <AdminGuard>
+                <MailAgentsPage />
+              </AdminGuard>
+            }
+          />
           <Route path="/legal/:slug" element={<LegalPage />} />
           {LEGAL_SLUGS.map((slug) => (
             <Route key={slug} path={`/${slug}`} element={<LegalPage />} />

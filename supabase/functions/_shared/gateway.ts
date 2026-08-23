@@ -72,10 +72,57 @@ export async function verifyApiKey(req: Request): Promise<ApiKeyRow | null> {
   return { id: data.id, label: data.label, scopes: data.scopes ?? [] };
 }
 
+/**
+ * Authorizes a request as either the internal service role (used by other
+ * edge functions, e.g. mcp-server calling mail-agent) or a signed-in
+ * Supabase user holding the 'admin' role. Returns null if neither applies.
+ */
+export async function verifyAdmin(req: Request): Promise<{ actor: string } | null> {
+  const token = bearer(req);
+  if (!token) return null;
+
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (serviceKey && timingSafeEqual(token, serviceKey)) return { actor: "service" };
+
+  const db = admin();
+  const { data: userData, error: userError } = await db.auth.getUser(token);
+  if (userError || !userData?.user) return null;
+
+  const { data: isAdmin, error: roleError } = await db.rpc("has_role", {
+    _user_id: userData.user.id,
+    _role: "admin",
+  });
+  if (roleError || !isAdmin) return null;
+
+  return { actor: userData.user.email ?? userData.user.id };
+}
+
 /** Segments of the request path after the function name, e.g. /api-gateway/agents -> ["agents"] */
 export function segments(req: Request, fnName: string): string[] {
   const path = new URL(req.url).pathname;
   const idx = path.indexOf(fnName);
   const rest = idx === -1 ? path : path.slice(idx + fnName.length);
   return rest.split("/").filter(Boolean);
+}
+
+/**
+ * Authorizes a request as either:
+ *  - the service role key (internal calls, e.g. from mcp-server), or
+ *  - a Supabase user session belonging to someone with the 'admin' role.
+ * Returns an actor label for logging, or null when unauthorized.
+ */
+export async function verifyAdmin(req: Request): Promise<{ actor: string } | null> {
+  const token = bearer(req);
+  if (!token) return null;
+
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (serviceKey && token === serviceKey) return { actor: "service-role" };
+
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey!, { auth: { persistSession: false } });
+  const { data: userData, error: userError } = await db.auth.getUser(token);
+  if (userError || !userData?.user) return null;
+
+  const { data: isAdmin } = await db.rpc("has_role", { _user_id: userData.user.id, _role: "admin" });
+  if (!isAdmin) return null;
+  return { actor: userData.user.email ?? userData.user.id };
 }
