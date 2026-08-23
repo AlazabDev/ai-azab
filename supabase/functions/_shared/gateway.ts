@@ -104,25 +104,3 @@ export function segments(req: Request, fnName: string): string[] {
   const rest = idx === -1 ? path : path.slice(idx + fnName.length);
   return rest.split("/").filter(Boolean);
 }
-
-/**
- * Authorizes a request as either:
- *  - the service role key (internal calls, e.g. from mcp-server), or
- *  - a Supabase user session belonging to someone with the 'admin' role.
- * Returns an actor label for logging, or null when unauthorized.
- */
-export async function verifyAdmin(req: Request): Promise<{ actor: string } | null> {
-  const token = bearer(req);
-  if (!token) return null;
-
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (serviceKey && token === serviceKey) return { actor: "service-role" };
-
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey!, { auth: { persistSession: false } });
-  const { data: userData, error: userError } = await db.auth.getUser(token);
-  if (userError || !userData?.user) return null;
-
-  const { data: isAdmin } = await db.rpc("has_role", { _user_id: userData.user.id, _role: "admin" });
-  if (!isAdmin) return null;
-  return { actor: userData.user.email ?? userData.user.id };
-}
